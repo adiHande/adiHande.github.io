@@ -417,7 +417,7 @@
 
     .big-bunny-card {
       position: relative;
-      width: min(420px, 90vw);
+      width: 420px;
       height: 450px;
       border-radius: 44px;
       background:
@@ -1026,19 +1026,6 @@
       opacity: 0.9;
     }
 
-    /*.big-bunny-card[data-scene="night"] .meadow::before {
-    background: linear-gradient(
-        180deg,
-        /*#2a1a38 0%,
-        #201527 100%*/
-        /*#3a2947 0%,
-        #2d2038 100%
-    );
-    */
-
-    /*opacity: 0.90;
-    }*/
-
     .big-bunny-card[data-scene="night"] .meadow::before {
         content: "";
         position: absolute;
@@ -1083,18 +1070,6 @@
         }
 
 
-
-    /*.big-bunny-card[data-scene="night"] .meadow::after {
-    background: linear-gradient(
-        180deg,
-        /*#24172f 0%,
-        #1a121f 100%*/
-        /*#342540 0%,
-        #281d32 100%
-    );*/
-
-    /*opacity: 0.94;
-    }*/
 
         /* ===== HIDE ALL DAYTIME VEGETATION IN NIGHT SCENE ===== */
 
@@ -1869,18 +1844,6 @@
         grid-template-columns: 1fr;
       }
 
-      .big-bunny-card {
-        height: 400px;
-      }
-
-      .miffy {
-        transform: scale(0.86);
-      }
-
-      .miffy {
-        animation: none;
-      }
-
       .hero-wrap {
         border-bottom-left-radius: 0;
         border-bottom-right-radius: 0;
@@ -1912,6 +1875,60 @@
         animation: none;
         transition: none;
       }
+    }
+
+    /* Responsive layout: the entire illustration uses one uniform scale. */
+    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: 90px; }
+    .hero { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .hero-copy, .hero-art, .project-card, .info-card, .experience-content,
+    .learning-row > div { min-width: 0; }
+    .hero-copy, .project-card, .info-card, .experience-content, .contact-card {
+      overflow-wrap: anywhere;
+    }
+    .mini-bunny { flex: 0 0 42px; }
+    .scene-frame {
+      position: relative;
+      width: 100%;
+      max-width: 420px;
+      aspect-ratio: 420 / 450;
+      flex: none;
+    }
+    .scene-frame .big-bunny-card {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 420px;
+      height: 450px;
+      transform-origin: top left;
+      transform: scale(var(--scene-scale, 1));
+      cursor: default;
+    }
+    .star, .firefly { visibility: hidden; }
+    .big-bunny-card[data-scene="night"] .star,
+    .big-bunny-card[data-scene="night"] .firefly { visibility: visible; }
+    .back-to-top { z-index: 10; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); }
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: minmax(0, 1fr); }
+      .hero-art { min-height: 0; }
+      .nav-links { max-height: calc(100vh - 90px); overflow-y: auto; }
+    }
+    @media (max-width: 620px) {
+      .page, .nav-inner, .hero { width: calc(100% - 28px); max-width: 1120px; }
+      .hero { gap: 30px; padding: 20px 0 34px; }
+      .hero-wrap { padding: 32px 0; }
+      h1 { font-size: clamp(2.25rem, 11vw, 3.5rem); letter-spacing: -1px; }
+      .eyebrow { font-size: 0.85rem; }
+      .subtitle { font-size: clamp(1.15rem, 5vw, 1.5rem); }
+      .intro { font-size: 1rem; }
+      .btn { padding: 12px 18px; max-width: 100%; }
+      .project-card, .info-card, .contact-card { padding: 20px; }
+      .learning-row { grid-template-columns: 42px minmax(0, 1fr); }
+      section { padding: 48px 0; }
+      .brand { gap: 8px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .miffy, .star, .firefly { animation: none; }
     }
   </style>
 </head>
@@ -1980,6 +1997,7 @@
             </button>
           </div>
 
+          <div class="scene-frame">
           <div
             class="big-bunny-card"
             id="sceneCard"
@@ -2071,6 +2089,7 @@
               <div class="bunny-collar"><span></span><span></span></div>
             </div>
             <div class="bunny-feet"><span></span><span></span></div>
+          </div>
           </div>
         </div>
       </div>
@@ -2310,6 +2329,23 @@
 
     backToTop.addEventListener("click", () => {
       window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+
+    // Scale the complete 420 × 450 artwork, never individual bunny parts.
+    const sceneFrame = document.querySelector('.scene-frame');
+    function resizeScene() {
+      sceneFrame.style.setProperty('--scene-scale', sceneFrame.getBoundingClientRect().width / 420);
+    }
+    resizeScene();
+    if (typeof ResizeObserver !== 'undefined') {
+      const sceneObserver = new ResizeObserver(resizeScene);
+      sceneObserver.observe(sceneFrame);
+    }
+    window.addEventListener('resize', resizeScene);
+    window.matchMedia('(max-width: 900px)').addEventListener('change', () => {
+      navLinks.classList.remove('open');
+      menuButton.setAttribute('aria-expanded', 'false');
     });
 
     /* ===== Day / night scene controller ===== */
